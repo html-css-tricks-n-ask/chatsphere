@@ -23,21 +23,25 @@ connectDB();
 app.use(helmet());
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow any localhost/127.0.0.1 port allocations (safely whitelist local development access)
-    if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    // Allow requests with no origin (server-to-server, Postman, etc.)
+    if (!origin) return callback(null, true);
+
+    // Allow localhost/127.0.0.1 on any port (local development)
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
       return callback(null, true);
     }
 
-    const allowed = [];
-    if (process.env.CORS_ORIGIN) {
-      allowed.push(process.env.CORS_ORIGIN);
+    // Allow any Vercel deployment (production + preview URLs)
+    if (/^https:\/\/.*\.vercel\.app$/.test(origin)) {
+      return callback(null, true);
     }
-    
-    if (allowed.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
+
+    // Allow explicitly configured origin (e.g. custom domain)
+    if (process.env.CORS_ORIGIN && process.env.CORS_ORIGIN === origin) {
+      return callback(null, true);
     }
+
+    callback(new Error('Not allowed by CORS'));
   },
   credentials: true
 }));
