@@ -23,11 +23,9 @@ connectDB();
 app.use(helmet());
 app.use(cors({
   origin: function (origin, callback) {
-    // Allow any localhost/127.0.0.1 port in development mode
-    if (process.env.NODE_ENV === 'development') {
-      if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
-        return callback(null, true);
-      }
+    // Allow any localhost/127.0.0.1 port allocations (safely whitelist local development access)
+    if (!origin || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return callback(null, true);
     }
 
     const allowed = [];
@@ -35,7 +33,7 @@ app.use(cors({
       allowed.push(process.env.CORS_ORIGIN);
     }
     
-    if (!origin || allowed.includes(origin)) {
+    if (allowed.includes(origin)) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
