@@ -16,6 +16,9 @@ const ApiError = require('./utils/apiError');
 const app = express();
 const server = http.createServer(app);
 
+// Initialize Socket.IO
+initSockets(server);
+
 // Connect to Database
 connectDB();
 
